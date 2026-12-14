@@ -1,0 +1,41 @@
+[package]
+name = "hdf5browsr"
+version = "0.1.0"
+edition = "2024"
+description = "Interactive terminal browser for HDF5 files, with table export to CSV and JSON"
+license = "MIT"
+readme = "README.md"
+keywords = ["hdf5", "tui", "csv", "json", "cli"]
+categories = ["command-line-utilities", "science"]
+
+[[bin]]
+name = "hdf5browsr"
+path = "src/main.rs"
+
+[features]
+default = ["lzf", "blosc"]
+# Compression filters used by h5py (lzf) and PyTables (blosc), compiled in.
+lzf = ["hdf5/lzf"]
+blosc = ["hdf5/blosc", "hdf5/blosc-all"]
+# Build HDF5 from source and link it statically (needs cmake; no system HDF5 required).
+static = ["hdf5/static", "hdf5/zlib"]
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.6", features = ["derive", "wrap_help"] }
+csv = "1.4"
+hdf5 = { package = "hdf5-metno", version = "0.15" }
+hdf5-sys = { package = "hdf5-metno-sys", version = "0.12" }
+libc = "0.2"
+ratatui = "0.30"
+ryu = "1.0"
+serde_json = "1.0"
+unicode-width = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true
