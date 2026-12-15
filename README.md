@@ -122,3 +122,7 @@ cargo run -- samples/demo.h5
 cargo test
 python tests/verify_exports.py               # checks every export format against h5py
 ```
+
+## License
+
+Copyright 2026 Paolo Bosetti. Licensed under the [Apache License, Version 2.0](LICENSE).
