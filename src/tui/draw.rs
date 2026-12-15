@@ -87,7 +87,7 @@ fn draw_title(f: &mut Frame, area: Rect, app: &App) {
     let tables = nodes.iter().filter(|n| n.is_bulk_exportable()).count();
     let (maj, min, rel) = hdf5::library_version();
     let left = vec![
-        Span::styled(format!(" {} hdf5browsr ", g.app), Style::new().fg(Color::Black).bg(t.accent).add_modifier(Modifier::BOLD)),
+        Span::styled(format!(" {} h5grab ", g.app), Style::new().fg(Color::Black).bg(t.accent).add_modifier(Modifier::BOLD)),
         Span::styled(format!(" {} ", app.tree.file_name()), Style::new().fg(t.fg).add_modifier(Modifier::BOLD)),
         Span::styled(
             format!(

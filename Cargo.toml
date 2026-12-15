@@ -1,5 +1,5 @@
 [package]
-name = "hdf5browsr"
+name = "h5grab"
 version = "0.1.0"
 edition = "2024"
 description = "Interactive terminal browser for HDF5 files, with table export to CSV and JSON"
@@ -9,7 +9,7 @@ keywords = ["hdf5", "tui", "csv", "json", "cli"]
 categories = ["command-line-utilities", "science"]
 
 [[bin]]
-name = "hdf5browsr"
+name = "h5grab"
 path = "src/main.rs"
 
 [features]

@@ -1,21 +1,21 @@
-# hdf5browsr
+# h5grab
 
 A terminal browser for HDF5 files, built for getting tables out of them as CSV or JSON.
 
 ![Browsing a compound table](docs/browse.png)
 
 ```sh
-hdf5browsr data.h5                                # interactive browser
-hdf5browsr ls data.h5 --tables                    # what can be exported
-hdf5browsr head data.h5 /run/imu -n 20            # peek at a table
-hdf5browsr export data.h5 /run/imu -o imu.csv     # one table
-hdf5browsr export data.h5 /run/imu -f ndjson -o - | jq .
-hdf5browsr export data.h5 --all -f json -d out/   # every table, mirrored folders
+h5grab data.h5                                # interactive browser
+h5grab ls data.h5 --tables                    # what can be exported
+h5grab head data.h5 /run/imu -n 20            # peek at a table
+h5grab export data.h5 /run/imu -o imu.csv     # one table
+h5grab export data.h5 /run/imu -f ndjson -o - | jq .
+h5grab export data.h5 --all -f json -d out/   # every table, mirrored folders
 ```
 
 ## Installing
 
-Download the zip for your system from the [releases page](https://github.com/pbosetti/hdf5browsr/releases), unzip it, and put `hdf5browsr` (`hdf5browsr.exe` on Windows) in a folder on your `PATH`. HDF5 is compiled into the binary, so nothing else needs installing.
+Download the zip for your system from the [releases page](https://github.com/pbosetti/h5grab/releases), unzip it, and put `h5grab` (`h5grab.exe` on Windows) in a folder on your `PATH`. HDF5 is compiled into the binary, so nothing else needs installing.
 
 | Zip | Runs on |
 |---|---|
@@ -24,13 +24,13 @@ Download the zip for your system from the [releases page](https://github.com/pbo
 | `x86_64-apple-darwin` | macOS 11+ on Intel |
 | `x86_64-pc-windows-msvc` | Windows 10+ x86_64 |
 
-The binaries aren't code-signed. On macOS, clear the quarantine flag of a downloaded binary before the first run: `xattr -d com.apple.quarantine hdf5browsr`. On Windows, SmartScreen may ask for confirmation.
+The binaries aren't code-signed. On macOS, clear the quarantine flag of a downloaded binary before the first run: `xattr -d com.apple.quarantine h5grab`. On Windows, SmartScreen may ask for confirmation.
 
-`hdf5browsr -v` prints the version.
+`h5grab -v` prints the version.
 
 ## What counts as a table
 
-HDF5 has no table type, so `hdf5browsr` decides what can be read as one:
+HDF5 has no table type, so `h5grab` decides what can be read as one:
 
 | Icon | Kind | Rows × columns |
 |---|---|---|
@@ -95,7 +95,7 @@ The footer shows the selected cell's full value; the grid rounds floats to 10 si
 
 ### Icons and colours
 
-- `--icons unicode` (default) uses symbols that common monospace fonts include. `--icons nerd` uses Nerd Font icons, and `--icons ascii` suits limited terminals. `HDF5BROWSR_ICONS` sets the default.
+- `--icons unicode` (default) uses symbols that common monospace fonts include. `--icons nerd` uses Nerd Font icons, and `--icons ascii` suits limited terminals. `H5GRAB_ICONS` sets the default.
 - 24-bit colour is used when `COLORTERM` says the terminal supports it, else the 16 ANSI colours.
 - The subcommands colour their output only on a terminal. Use `--color always|never` to override, and `NO_COLOR` is respected.
 
@@ -109,7 +109,7 @@ sudo apt install libhdf5-dev
 # macOS
 brew install hdf5
 
-cargo build --release          # → target/release/hdf5browsr
+cargo build --release          # → target/release/h5grab
 ```
 
 If the build can't find HDF5, set `HDF5_DIR` to its prefix. With Homebrew that is `HDF5_DIR=$(brew --prefix hdf5)`.
@@ -151,7 +151,7 @@ Creating a release with a new `v1.2.3` tag on GitHub's Releases page works too: 
 
 The CI workflow (`.github/workflows/ci.yml`) builds with `--features static`, runs the tests and the h5py comparison on Linux, macOS (arm64 and x86_64) and Windows, then publishes a GitHub release with one zip per platform and a `SHA256SUMS.txt`. Pushes without a tag run the same build and keep the zips as artifacts of the workflow run.
 
-The tag sets the version that `--version` prints: the workflow passes it to `build.rs` in `HDF5BROWSR_VERSION`. Local builds take the version from `git describe`: `1.2.3` on the tag, `1.2.3-4-gabc1234` four commits later, or `0.1.0-dev+abc1234` before the first tag, using the version in `Cargo.toml`.
+The tag sets the version that `--version` prints: the workflow passes it to `build.rs` in `H5GRAB_VERSION`. Local builds take the version from `git describe`: `1.2.3` on the tag, `1.2.3-4-gabc1234` four commits later, or `0.1.0-dev+abc1234` before the first tag, using the version in `Cargo.toml`.
 
 ## License
 

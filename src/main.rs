@@ -1,4 +1,4 @@
-//! hdf5browsr: browse HDF5 files in the terminal and extract tables to CSV/JSON.
+//! h5grab: browse HDF5 files in the terminal and extract tables to CSV/JSON.
 
 mod cli;
 mod export;
@@ -21,8 +21,8 @@ use crate::style::{Glyphs, IconSet};
 
 #[derive(Parser)]
 #[command(
-    name = "hdf5browsr",
-    version = env!("HDF5BROWSR_VERSION"),
+    name = "h5grab",
+    version = env!("H5GRAB_VERSION"),
     disable_version_flag = true,
     about = "Browse HDF5 files in the terminal and extract tables to CSV and JSON",
     long_about = "Browse HDF5 files in the terminal and extract tables to CSV and JSON.\n\n\
@@ -32,12 +32,12 @@ use crate::style::{Glyphs, IconSet};
         arrays, groups of equal-length 1-D datasets, and pandas `to_hdf` frames.",
     args_conflicts_with_subcommands = true,
     after_help = "Examples:\n  \
-        hdf5browsr data.h5                         browse interactively\n  \
-        hdf5browsr ls data.h5 --tables             list what can be exported\n  \
-        hdf5browsr head data.h5 /run/imu -n 20     peek at a table\n  \
-        hdf5browsr export data.h5 /run/imu -o imu.csv\n  \
-        hdf5browsr export data.h5 /run/imu -f ndjson -o - | jq .\n  \
-        hdf5browsr export data.h5 --all -f json -d out/"
+        h5grab data.h5                         browse interactively\n  \
+        h5grab ls data.h5 --tables             list what can be exported\n  \
+        h5grab head data.h5 /run/imu -n 20     peek at a table\n  \
+        h5grab export data.h5 /run/imu -o imu.csv\n  \
+        h5grab export data.h5 /run/imu -f ndjson -o - | jq .\n  \
+        h5grab export data.h5 --all -f json -d out/"
 )]
 struct Cli {
     /// HDF5 file to browse
@@ -46,7 +46,7 @@ struct Cli {
     /// Object to select when the browser opens
     object: Option<String>,
 
-    /// Icon set: unicode, nerd (Nerd Fonts) or ascii [env: HDF5BROWSR_ICONS]
+    /// Icon set: unicode, nerd (Nerd Fonts) or ascii [env: H5GRAB_ICONS]
     #[arg(long, global = true, value_enum)]
     icons: Option<IconSet>,
 

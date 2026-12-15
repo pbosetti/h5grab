@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare hdf5browsr exports against h5py, value by value.
+"""Compare h5grab exports against h5py, value by value.
 
     python examples/make_samples.py samples
     cargo build
@@ -11,9 +11,9 @@ On Windows, run Python in UTF-8 mode (`python -X utf8` or PYTHONUTF8=1).
 import csv, json, subprocess, sys, os, math, tempfile
 import h5py, numpy as np
 
-B = sys.argv[1] if len(sys.argv) > 1 else "target/debug/hdf5browsr"
+B = sys.argv[1] if len(sys.argv) > 1 else "target/debug/h5grab"
 S = sys.argv[2] if len(sys.argv) > 2 else "samples"
-O = tempfile.mkdtemp(prefix="hdf5browsr-verify-")
+O = tempfile.mkdtemp(prefix="h5grab-verify-")
 fails = 0
 
 def run(*args):

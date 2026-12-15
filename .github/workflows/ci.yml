@@ -18,9 +18,9 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # build.rs turns the tag into the version printed by `hdf5browsr --version`.
+  # build.rs turns the tag into the version printed by `h5grab --version`.
   # Branch builds leave it empty and get a `git describe` version instead.
-  HDF5BROWSR_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+  H5GRAB_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
 
 jobs:
   build:
@@ -88,7 +88,7 @@ jobs:
           fi
           exe=""
           if [ "$RUNNER_OS" = Windows ]; then exe=.exe; fi
-          echo "BIN=target/$TARGET/release/hdf5browsr$exe" >> "$GITHUB_ENV"
+          echo "BIN=target/$TARGET/release/h5grab$exe" >> "$GITHUB_ENV"
 
       - name: Unit tests
         run: |
@@ -101,8 +101,8 @@ jobs:
       - name: Check version
         run: |
           "$BIN" --version
-          if [ -n "$HDF5BROWSR_VERSION" ]; then
-            test "$("$BIN" --version)" = "hdf5browsr ${HDF5BROWSR_VERSION#v}"
+          if [ -n "$H5GRAB_VERSION" ]; then
+            test "$("$BIN" --version)" = "h5grab ${H5GRAB_VERSION#v}"
           fi
 
       - name: Compare exports with h5py
@@ -117,12 +117,12 @@ jobs:
 
       - name: Package
         run: |
-          if [ -n "$HDF5BROWSR_VERSION" ]; then
-            version="${HDF5BROWSR_VERSION#v}"
+          if [ -n "$H5GRAB_VERSION" ]; then
+            version="${H5GRAB_VERSION#v}"
           else
             version="$(git rev-parse --short HEAD)"
           fi
-          name="hdf5browsr-$version-$TARGET"
+          name="h5grab-$version-$TARGET"
           mkdir -p "dist/$name"
           cp "$BIN" README.md LICENSE "dist/$name/"
           cd dist
@@ -164,5 +164,5 @@ jobs:
             gh release upload "$TAG" ./*.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
           else
             gh release create "$TAG" ./*.zip SHA256SUMS.txt \
-              --repo "$GITHUB_REPOSITORY" --title "hdf5browsr $TAG" --generate-notes --verify-tag
+              --repo "$GITHUB_REPOSITORY" --title "h5grab $TAG" --generate-notes --verify-tag
           fi

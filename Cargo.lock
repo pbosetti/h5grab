@@ -598,6 +598,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "h5grab"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "csv",
+ "hdf5-metno",
+ "hdf5-metno-sys",
+ "libc",
+ "ratatui",
+ "ryu",
+ "serde_json",
+ "tempfile",
+ "unicode-width",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -677,23 +694,6 @@ dependencies = [
  "cfg-if",
  "hdf5-metno-sys",
  "libc",
-]
-
-[[package]]
-name = "hdf5browsr"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "csv",
- "hdf5-metno",
- "hdf5-metno-sys",
- "libc",
- "ratatui",
- "ryu",
- "serde_json",
- "tempfile",
- "unicode-width",
 ]
 
 [[package]]

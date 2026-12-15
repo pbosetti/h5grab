@@ -450,7 +450,7 @@ pub struct ExportArgs<'a> {
 /// `export`: one table to a file/stdout, or many tables to a folder.
 pub fn export(tree: &FileTree, a: &ExportArgs, p: &Paint) -> Result<()> {
     if a.objects.is_empty() && !a.all {
-        bail!("name the object(s) to export, or use --all (see `hdf5browsr ls --tables`)");
+        bail!("name the object(s) to export, or use --all (see `h5grab ls --tables`)");
     }
     let roots: Vec<usize> = if a.objects.is_empty() {
         vec![0]

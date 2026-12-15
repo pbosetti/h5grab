@@ -14,12 +14,12 @@ pub enum IconSet {
 }
 
 impl IconSet {
-    /// `--icons`, else `HDF5BROWSR_ICONS`, else Unicode.
+    /// `--icons`, else `H5GRAB_ICONS`, else Unicode.
     pub fn resolve(cli: Option<IconSet>) -> IconSet {
         if let Some(s) = cli {
             return s;
         }
-        match std::env::var("HDF5BROWSR_ICONS").unwrap_or_default().to_ascii_lowercase().as_str() {
+        match std::env::var("H5GRAB_ICONS").unwrap_or_default().to_ascii_lowercase().as_str() {
             "nerd" => IconSet::Nerd,
             "ascii" => IconSet::Ascii,
             _ => IconSet::Unicode,

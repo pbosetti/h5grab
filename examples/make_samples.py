@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate sample HDF5 files exercising the layouts hdf5browsr understands.
+"""Generate sample HDF5 files exercising the layouts h5grab understands.
 
     python examples/make_samples.py [OUTDIR]
 
@@ -18,7 +18,7 @@ rng = np.random.default_rng(42)
 str_t = h5py.string_dtype("utf-8")
 
 with h5py.File(os.path.join(out, "demo.h5"), "w", track_order=True) as f:
-    f.attrs["title"] = "hdf5browsr demo file"
+    f.attrs["title"] = "h5grab demo file"
     f.attrs["version"] = 3
     f.attrs["created_by"] = np.array(["make_samples.py", "h5py " + h5py.__version__], dtype=str_t)
 

@@ -1,6 +1,6 @@
 //! Build-time settings:
 //! - `h5_1_12` / `h5_1_14` cfg flags for the HDF5 version hdf5-sys found;
-//! - `HDF5BROWSR_VERSION`, the version printed by `--version`.
+//! - `H5GRAB_VERSION`, the version printed by `--version`.
 
 use std::path::Path;
 use std::process::Command;
@@ -25,19 +25,19 @@ fn hdf5_cfgs() {
     }
 }
 
-/// Takes the version from, in order: the `HDF5BROWSR_VERSION` variable (the
+/// Takes the version from, in order: the `H5GRAB_VERSION` variable (the
 /// release workflow sets it to the pushed tag, e.g. `v1.2.3`), `git describe` in
 /// a git checkout, or the version in Cargo.toml.
 fn version() {
-    println!("cargo::rerun-if-env-changed=HDF5BROWSR_VERSION");
+    println!("cargo::rerun-if-env-changed=H5GRAB_VERSION");
     let pkg = std::env::var("CARGO_PKG_VERSION").unwrap_or_default();
-    let version = std::env::var("HDF5BROWSR_VERSION")
+    let version = std::env::var("H5GRAB_VERSION")
         .ok()
         .map(|v| v.trim().trim_start_matches('v').to_owned())
         .filter(|v| !v.is_empty())
         .or_else(|| git_version(&pkg))
         .unwrap_or(pkg);
-    println!("cargo::rustc-env=HDF5BROWSR_VERSION={version}");
+    println!("cargo::rustc-env=H5GRAB_VERSION={version}");
 }
 
 /// `1.2.3` on a `v1.2.3` tag, `1.2.3-4-gabc1234` four commits later, and
