@@ -13,6 +13,21 @@ hdf5browsr export data.h5 /run/imu -f ndjson -o - | jq .
 hdf5browsr export data.h5 --all -f json -d out/   # every table, mirrored folders
 ```
 
+## Installing
+
+Download the zip for your system from the [releases page](https://github.com/pbosetti/hdf5browsr/releases), unzip it, and put `hdf5browsr` (`hdf5browsr.exe` on Windows) in a folder on your `PATH`. HDF5 is compiled into the binary, so nothing else needs installing.
+
+| Zip | Runs on |
+|---|---|
+| `x86_64-unknown-linux-gnu` | Linux x86_64 with glibc 2.28 or later: RHEL/Rocky 8+, Debian 10+, Ubuntu 20.04+ |
+| `aarch64-apple-darwin` | macOS 11+ on Apple silicon |
+| `x86_64-apple-darwin` | macOS 11+ on Intel |
+| `x86_64-pc-windows-msvc` | Windows 10+ x86_64 |
+
+The binaries aren't code-signed. On macOS, clear the quarantine flag of a downloaded binary before the first run: `xattr -d com.apple.quarantine hdf5browsr`. On Windows, SmartScreen may ask for confirmation.
+
+`hdf5browsr -v` prints the version.
+
 ## What counts as a table
 
 HDF5 has no table type, so `hdf5browsr` decides what can be read as one:
@@ -122,6 +137,19 @@ cargo run -- samples/demo.h5
 cargo test
 python tests/verify_exports.py               # checks every export format against h5py
 ```
+
+### Releasing
+
+Push a tag named `vMAJOR.MINOR.PATCH`:
+
+```sh
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+The CI workflow (`.github/workflows/ci.yml`) builds with `--features static`, runs the tests and the h5py comparison on Linux, macOS (arm64 and x86_64) and Windows, then publishes a GitHub release with one zip per platform and a `SHA256SUMS.txt`. Pushes without a tag run the same build and keep the zips as artifacts of the workflow run.
+
+The tag sets the version that `--version` prints: the workflow passes it to `build.rs` in `HDF5BROWSR_VERSION`. Local builds take the version from `git describe`: `1.2.3` on the tag, `1.2.3-4-gabc1234` four commits later, or `0.1.0-dev+abc1234` before the first tag, using the version in `Cargo.toml`.
 
 ## License
 

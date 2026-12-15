@@ -6,6 +6,7 @@
     python tests/verify_exports.py [BINARY] [SAMPLES_DIR]
 
 Prints OK, or one MISMATCH line per difference (exit status 1).
+On Windows, run Python in UTF-8 mode (`python -X utf8` or PYTHONUTF8=1).
 """
 import csv, json, subprocess, sys, os, math, tempfile
 import h5py, numpy as np
@@ -117,7 +118,7 @@ check(r.stdout.splitlines()[0].split("\t")[0] == "0.0" and len(r.stdout.splitlin
 
 # Bulk export
 run("export", f"{S}/demo.h5", "--all", "-f", "csv", "-d", f"{O}/all", "-q")
-made = sorted(os.path.relpath(os.path.join(d, x), f"{O}/all") for d, _, xs in os.walk(f"{O}/all") for x in xs)
+made = sorted(os.path.relpath(os.path.join(d, x), f"{O}/all").replace(os.sep, "/") for d, _, xs in os.walk(f"{O}/all") for x in xs)
 print("bulk:", made)
 check("sensors/imu.csv" in made and "acquisition.csv" in made and "acquisition/time.csv" not in made, "bulk set")
 

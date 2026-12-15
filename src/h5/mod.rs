@@ -12,6 +12,27 @@ pub mod value;
 use anyhow::{Result, bail};
 use hdf5_sys::h5i::{H5Idec_ref, H5Iinc_ref, hid_t};
 
+/// Value of one of HDF5's global ids (`H5T_NATIVE_DOUBLE`, …).
+///
+/// hdf5-sys declares them as `hid_t`, except for MSVC builds linked to the HDF5
+/// DLL, where the declared value is the address of the id in the import table.
+pub trait GlobalId {
+    fn id(&self) -> hid_t;
+}
+
+impl GlobalId for hid_t {
+    fn id(&self) -> hid_t {
+        *self
+    }
+}
+
+impl GlobalId for usize {
+    fn id(&self) -> hid_t {
+        // SAFETY: the import-table entry holds the address of the DLL's hid_t global.
+        unsafe { *(*self as *const hid_t) }
+    }
+}
+
 /// Runs `f` while holding the global HDF5 lock shared with the `hdf5` crate.
 pub fn locked<T>(f: impl FnOnce() -> T) -> T {
     let _guard = hdf5_sys::LOCK.lock();

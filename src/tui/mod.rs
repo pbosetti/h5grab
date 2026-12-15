@@ -1060,10 +1060,12 @@ fn edit_line(s: &mut String, cursor: &mut usize, k: KeyEvent) {
 }
 
 fn expand_tilde(p: &str) -> String {
-    if let Some(rest) = p.strip_prefix("~/")
-        && let Some(home) = std::env::var_os("HOME") {
-            return format!("{}/{rest}", home.to_string_lossy());
-        }
+    let rest = p.strip_prefix("~/").or_else(|| p.strip_prefix("~\\"));
+    if let Some(rest) = rest
+        && let Some(home) = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))
+    {
+        return std::path::Path::new(&home).join(rest).to_string_lossy().into_owned();
+    }
     p.to_owned()
 }
 

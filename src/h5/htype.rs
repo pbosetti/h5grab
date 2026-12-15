@@ -5,7 +5,7 @@ use anyhow::{Result, bail};
 use hdf5_sys::h5i::hid_t;
 use hdf5_sys::h5t::*;
 
-use super::{Id, check, locked, take_h5_string};
+use super::{GlobalId, Id, check, locked, take_h5_string};
 
 /// An HDF5 element type, as laid out in memory after reading.
 ///
@@ -194,7 +194,7 @@ unsafe fn build(t: hid_t) -> Result<MemType> {
             }
             H5T_class_t::H5T_FLOAT => {
                 let (native, size) =
-                    if size <= 4 { (*H5T_NATIVE_FLOAT, 4) } else { (*H5T_NATIVE_DOUBLE, 8) };
+                    if size <= 4 { (H5T_NATIVE_FLOAT.id(), 4) } else { (H5T_NATIVE_DOUBLE.id(), 8) };
                 Ok(MemType { ty: HType::Float { size }, id: copy_of(native)? })
             }
             H5T_class_t::H5T_ENUM => build_enum(t),
@@ -235,9 +235,9 @@ unsafe fn build(t: hid_t) -> Result<MemType> {
                 Ok(MemType { ty: HType::Bitfield { size }, id })
             }
             H5T_class_t::H5T_REFERENCE => {
-                let kind = if H5Tequal(t, *H5T_STD_REF_OBJ) > 0 {
+                let kind = if H5Tequal(t, H5T_STD_REF_OBJ.id()) > 0 {
                     RefKind::Object
-                } else if H5Tequal(t, *H5T_STD_REF_DSETREG) > 0 {
+                } else if H5Tequal(t, H5T_STD_REF_DSETREG.id()) > 0 {
                     RefKind::Region
                 } else {
                     RefKind::Std

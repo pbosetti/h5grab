@@ -1,0 +1,163 @@
+name: CI
+
+# Every push builds and tests on Linux, macOS and Windows and keeps the zips as
+# workflow artifacts. Pushing a tag like v1.2.3 also publishes them as a release.
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # build.rs turns the tag into the version printed by `hdf5browsr --version`.
+  # Branch builds leave it empty and get a `git describe` version instead.
+  HDF5BROWSR_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x86_64
+            os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            # Linked by zig against glibc 2.28: runs on RHEL 8, Debian 10, Ubuntu 20.04 and later.
+            zig-target: x86_64-unknown-linux-gnu.2.28
+          - name: macOS arm64
+            os: macos-latest
+            target: aarch64-apple-darwin
+          - name: macOS x86_64
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+          - name: Windows x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      ZIG_TARGET: ${{ matrix.zig-target }}
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target "$TARGET"
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install zig
+        if: matrix.zig-target
+        run: python -m pip install cargo-zigbuild==0.25.0 ziglang==0.17.1
+
+      - name: Link the C runtime statically
+        if: runner.os == 'Windows'
+        # The .exe then runs without the Visual C++ redistributable.
+        run: |
+          echo "RUSTFLAGS=-C target-feature=+crt-static" >> "$GITHUB_ENV"
+          echo "CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded" >> "$GITHUB_ENV"
+
+      # `static` compiles HDF5 into the binary: users need no HDF5 installed.
+      - name: Build
+        run: |
+          if [ -n "$ZIG_TARGET" ]; then
+            cargo zigbuild --release --locked --features static --target "$ZIG_TARGET"
+          else
+            cargo build --release --locked --features static --target "$TARGET"
+          fi
+          exe=""
+          if [ "$RUNNER_OS" = Windows ]; then exe=.exe; fi
+          echo "BIN=target/$TARGET/release/hdf5browsr$exe" >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        run: |
+          if [ -n "$ZIG_TARGET" ]; then
+            cargo-zigbuild test --release --locked --features static --target "$ZIG_TARGET"
+          else
+            cargo test --release --locked --features static --target "$TARGET"
+          fi
+
+      - name: Check version
+        run: |
+          "$BIN" --version
+          if [ -n "$HDF5BROWSR_VERSION" ]; then
+            test "$("$BIN" --version)" = "hdf5browsr ${HDF5BROWSR_VERSION#v}"
+          fi
+
+      - name: Compare exports with h5py
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          python -m pip install h5py numpy
+          python -m pip install --only-binary=:all: tables pandas ||
+            echo "::warning::PyTables/pandas not installable here; their samples are skipped"
+          python examples/make_samples.py samples
+          python tests/verify_exports.py "$BIN" samples
+
+      - name: Package
+        run: |
+          if [ -n "$HDF5BROWSR_VERSION" ]; then
+            version="${HDF5BROWSR_VERSION#v}"
+          else
+            version="$(git rev-parse --short HEAD)"
+          fi
+          name="hdf5browsr-$version-$TARGET"
+          mkdir -p "dist/$name"
+          cp "$BIN" README.md LICENSE "dist/$name/"
+          cd dist
+          if [ "$RUNNER_OS" = Windows ]; then
+            7z a -tzip "$name.zip" "$name" > /dev/null
+          else
+            zip -qr "$name.zip" "$name"
+          fi
+          echo "ZIP=dist/$name.zip" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: ${{ env.ZIP }}
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd dist
+          sha256sum -- *.zip > SHA256SUMS.txt
+          gh release create "$TAG" ./*.zip SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --title "hdf5browsr $TAG" --generate-notes --verify-tag

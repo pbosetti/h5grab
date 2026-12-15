@@ -22,7 +22,8 @@ use crate::style::{Glyphs, IconSet};
 #[derive(Parser)]
 #[command(
     name = "hdf5browsr",
-    version,
+    version = env!("HDF5BROWSR_VERSION"),
+    disable_version_flag = true,
     about = "Browse HDF5 files in the terminal and extract tables to CSV and JSON",
     long_about = "Browse HDF5 files in the terminal and extract tables to CSV and JSON.\n\n\
         Run with just a file to open the interactive browser. The subcommands do the \
@@ -56,6 +57,10 @@ struct Cli {
     /// Do not capture the mouse (keeps the terminal's own text selection)
     #[arg(long)]
     no_mouse: bool,
+
+    /// Print version
+    #[arg(short = 'v', short_alias = 'V', long, action = clap::ArgAction::Version)]
+    version: Option<bool>,
 
     #[command(subcommand)]
     command: Option<Command>,
