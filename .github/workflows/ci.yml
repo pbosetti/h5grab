@@ -159,5 +159,10 @@ jobs:
         run: |
           cd dist
           sha256sum -- *.zip > SHA256SUMS.txt
-          gh release create "$TAG" ./*.zip SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --title "hdf5browsr $TAG" --generate-notes --verify-tag
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # The release was made on GitHub's web page together with the tag: add the files.
+            gh release upload "$TAG" ./*.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" ./*.zip SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY" --title "hdf5browsr $TAG" --generate-notes --verify-tag
+          fi

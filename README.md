@@ -147,6 +147,8 @@ git tag v1.2.3
 git push origin v1.2.3
 ```
 
+Creating a release with a new `v1.2.3` tag on GitHub's Releases page works too: the workflow adds the zips to that release.
+
 The CI workflow (`.github/workflows/ci.yml`) builds with `--features static`, runs the tests and the h5py comparison on Linux, macOS (arm64 and x86_64) and Windows, then publishes a GitHub release with one zip per platform and a `SHA256SUMS.txt`. Pushes without a tag run the same build and keep the zips as artifacts of the workflow run.
 
 The tag sets the version that `--version` prints: the workflow passes it to `build.rs` in `HDF5BROWSR_VERSION`. Local builds take the version from `git describe`: `1.2.3` on the tag, `1.2.3-4-gabc1234` four commits later, or `0.1.0-dev+abc1234` before the first tag, using the version in `Cargo.toml`.
